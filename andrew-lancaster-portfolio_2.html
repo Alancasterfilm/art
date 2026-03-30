@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Andrew Lancaster — Cinematic Film Artist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400&family=IBM+Plex+Sans:wght@300;400&display=swap" rel="stylesheet">
+<style>
+
+/* ─── TOKENS ─────────────────────────────────── */
+:root {
+  --cream:   #f2efe8;
+  --cream2:  #e8e4db;
+  --ink:     #111008;
+  --red:     #c8201a;
+  --yellow:  #e8b84b;
+  --mid:     #7a7268;
+  --rule:    #d0ccbf;
+  --sans:    'IBM Plex Sans', sans-serif;
+  --mono:    'IBM Plex Mono', monospace;
+  --display: 'Bebas Neue', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ─── CURSOR ─────────────────────────────────── */
+.cursor {
+  position: fixed; z-index: 9999; pointer-events: none;
+  width: 18px; height: 18px;
+  transform: translate(-50%,-50%);
+}
+.cursor::before, .cursor::after {
+  content: ''; position: absolute; background: var(--ink);
+}
+.cursor::before { width: 1px; height: 100%; left: 50%; top: 0; }
+.cursor::after  { width: 100%; height: 1px; top: 50%; left: 0; }
+
+/* ─── NAV ────────────────────────────────────── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 300;
+  height: 52px;
+  background: var(--cream);
+  border-bottom: 1px solid var(--ink);
+  display: flex; align-items: stretch;
+}
+.nav-logo {
+  display: flex; align-items: center;
+  padding: 0 28px;
+  border-right: 1px solid var(--ink);
+  font-family: var(--display);
+  font-size: 1.2rem; letter-spacing: .14em;
+  color: var(--ink); text-decoration: none;
+}
+.nav-logo em { color: var(--red); font-style: normal; margin-left: 3px; }
+.nav-links {
+  display: flex; align-items: stretch;
+  list-style: none; margin-left: auto;
+}
+.nav-links a {
+  display: flex; align-items: center;
+  padding: 0 24px;
+  border-left: 1px solid var(--rule);
+  font-family: var(--mono); font-size: .58rem;
+  letter-spacing: .18em; text-transform: uppercase;
+  color: var(--mid); text-decoration: none;
+  transition: color .2s, background .2s;
+}
+.nav-links a:hover { color: var(--ink); background: var(--cream2); }
+.nav-count {
+  display: flex; align-items: center;
+  padding: 0 20px;
+  border-left: 1px solid var(--ink);
+  font-family: var(--mono); font-size: .56rem;
+  letter-spacing: .14em; color: var(--mid);
+}
+
+/* ─── HERO TITLE ─────────────────────────────── */
+.hero-title-section {
+  margin-top: 52px;
+  background: var(--cream);
+  border-bottom: 1px solid var(--ink);
+  padding: 18px 60px 16px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 40px;
+}
+.hero-name {
+  font-family: var(--display);
+  font-size: clamp(1.4rem, 2.5vw, 2.2rem);
+  line-height: .9;
+  letter-spacing: .04em;
+  color: var(--ink);
+}
+.hero-name em {
+  display: block;
+  color: var(--red);
+  font-style: normal;
+}
+.hero-descriptor {
+  text-align: right;
+  padding-bottom: 8px;
+}
+.hero-descriptor p {
+  font-family: var(--mono); font-size: .6rem;
+  letter-spacing: .22em; text-transform: uppercase;
+  color: var(--mid); line-height: 2.2;
+}
+
+/* ─── CAROUSEL ───────────────────────────────── */
+.carousel-section {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/7;
+  background: var(--cream);
+  overflow: hidden;
+}
+
+.carousel-slide {
+  position: absolute; inset: 0;
+  opacity: 0; pointer-events: none;
+  transition: opacity .8s ease;
+}
+.carousel-slide.active { opacity: 1; pointer-events: all; cursor: none; }
+.carousel-slide iframe {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  border: none; transform: scale(1.03);
+}
+.carousel-slide::after {
+  content: ''; position: absolute; inset: 0; z-index: 2;
+  background: linear-gradient(to top, rgba(17,16,8,.7) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+/* Now-playing strip */
+.carousel-bar {
+  position: absolute; bottom: 0; left: 0; right: 0; z-index: 10;
+  display: flex; align-items: center;
+  height: 44px;
+  background: rgba(17,16,8,.82);
+  border-top: 1px solid rgba(255,255,255,.08);
+  padding: 0 28px;
+  gap: 20px;
+}
+.carousel-bar-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--red); flex-shrink: 0;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.3;} }
+.carousel-bar-label {
+  font-family: var(--mono); font-size: .52rem;
+  letter-spacing: .2em; text-transform: uppercase;
+  color: rgba(255,255,255,.35); flex-shrink: 0;
+}
+.carousel-bar-title {
+  font-family: var(--mono); font-size: .52rem;
+  letter-spacing: .1em; color: rgba(255,255,255,.8);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.carousel-bar-counter {
+  margin-left: auto; flex-shrink: 0;
+  font-family: var(--mono); font-size: .5rem;
+  letter-spacing: .18em; color: rgba(255,255,255,.3);
+}
+
+/* Progress line */
+.carousel-progress {
+  position: absolute; bottom: 44px; left: 0; right: 0; z-index: 10;
+  height: 2px; background: rgba(255,255,255,.1);
+}
+.carousel-progress-fill {
+  height: 100%; width: 0%;
+  background: var(--red);
+}
+
+/* Dot nav — right side */
+.carousel-dots {
+  position: absolute; right: 20px; top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  display: flex; flex-direction: column; gap: 7px;
+}
+.carousel-dot {
+  width: 2px; height: 18px;
+  background: rgba(255,255,255,.2);
+  cursor: none; transition: background .3s, height .3s;
+}
+.carousel-dot.active { background: var(--red); height: 28px; }
+
+/* ─── FILMS SECTION ──────────────────────────── */
+.films-section {
+  border-top: 1px solid var(--ink);
+}
+.films-header {
+  display: flex; align-items: center;
+  height: 52px;
+  border-bottom: 1px solid var(--ink);
+  padding: 0 28px;
+  gap: 24px;
+  background: var(--cream);
+}
+.films-heading {
+  font-family: var(--display); font-size: 1.4rem;
+  letter-spacing: .1em; color: var(--ink);
+}
+.films-sub {
+  font-family: var(--mono); font-size: .55rem;
+  letter-spacing: .18em; text-transform: uppercase;
+  color: var(--mid);
+}
+
+/* Uniform grid */
+.films-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1px;
+  background: var(--rule);
+}
+@media (max-width: 1200px) { .films-grid { grid-template-columns: repeat(4,1fr); } }
+@media (max-width: 900px)  { .films-grid { grid-template-columns: repeat(3,1fr); } }
+@media (max-width: 580px)  { .films-grid { grid-template-columns: repeat(2,1fr); } }
+
+.film-cell {
+  position: relative;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  background: var(--cream2);
+  cursor: none;
+}
+.film-cell-thumb {
+  width: 100%; height: 100%;
+  object-fit: cover; display: block;
+  filter: saturate(.6) brightness(.85);
+  transition: filter .5s ease, transform .6s ease;
+}
+.film-cell:hover .film-cell-thumb {
+  filter: saturate(.9) brightness(.95);
+  transform: scale(1.05);
+}
+.film-cell::before {
+  content: ''; position: absolute;
+  left: 0; top: 0; bottom: 0; width: 3px;
+  background: var(--red);
+  transform: scaleY(0); transform-origin: bottom;
+  transition: transform .3s ease; z-index: 3;
+}
+.film-cell:hover::before { transform: scaleY(1); }
+
+.film-cell-caption {
+  position: absolute; bottom: 0; left: 0; right: 0; z-index: 2;
+  padding: 12px 14px 10px;
+  background: linear-gradient(to top, rgba(17,16,8,.88) 0%, transparent 100%);
+  opacity: 0; transform: translateY(4px);
+  transition: opacity .3s, transform .3s;
+}
+.film-cell:hover .film-cell-caption { opacity: 1; transform: translateY(0); }
+.film-cell-num {
+  font-family: var(--mono); font-size: .46rem;
+  letter-spacing: .2em; color: var(--red); margin-bottom: 3px;
+}
+.film-cell-title {
+  font-family: var(--display); font-size: .95rem;
+  letter-spacing: .06em; color: #f2efe8; line-height: 1.1;
+}
+.film-cell-dur {
+  font-family: var(--mono); font-size: .44rem;
+  letter-spacing: .14em; color: rgba(242,239,232,.45); margin-top: 3px;
+}
+.film-cell-play {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%) scale(.5);
+  width: 40px; height: 40px;
+  border: 1px solid rgba(200,32,26,.65);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity .3s, transform .3s; z-index: 3;
+}
+.film-cell-play svg { fill: #f2efe8; width: 12px; height: 12px; margin-left: 2px; }
+.film-cell:hover .film-cell-play { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+
+/* ─── ABOUT ──────────────────────────────────── */
+.about-section {
+  display: grid;
+  grid-template-columns: 52px 1fr 52px 1fr 52px;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+.about-accent-l { background: var(--red); border-right: 1px solid var(--ink); }
+.about-accent-m { background: var(--yellow); border-left: 1px solid var(--ink); border-right: 1px solid var(--ink); }
+.about-accent-r { background: var(--cream2); border-left: 1px solid var(--ink); }
+
+.about-text {
+  padding: 80px 52px 80px 40px;
+  border-right: 1px solid var(--ink);
+  background: var(--cream);
+}
+.about-label {
+  font-family: var(--mono); font-size: .56rem;
+  letter-spacing: .24em; text-transform: uppercase;
+  color: var(--red); margin-bottom: 28px;
+}
+.about-heading {
+  font-family: var(--display);
+  font-size: clamp(3rem, 4.5vw, 5rem);
+  letter-spacing: .05em; line-height: .92;
+  color: var(--ink); margin-bottom: 40px;
+}
+.about-body {
+  font-size: .78rem; line-height: 2.1;
+  color: var(--mid); max-width: 480px;
+}
+.about-body p + p { margin-top: 18px; }
+
+.about-photo {
+  background: var(--cream2);
+  position: relative; overflow: hidden;
+  min-height: 560px;
+}
+.about-photo img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center top;
+  filter: saturate(.75);
+}
+.about-photo-caption {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 14px 20px;
+  background: rgba(17,16,8,.55);
+  font-family: var(--mono); font-size: .5rem;
+  letter-spacing: .2em; text-transform: uppercase;
+  color: rgba(242,239,232,.5);
+}
+
+/* ─── CONTACT ────────────────────────────────── */
+.contact-section {
+  display: grid;
+  grid-template-columns: 52px 1fr 1fr 52px;
+  border-bottom: 1px solid var(--ink);
+}
+.contact-accent-l { background: var(--yellow); border-right: 1px solid var(--ink); }
+.contact-accent-r { background: var(--cream2); border-left: 1px solid var(--ink); }
+
+.contact-left {
+  padding: 80px 52px 80px 40px;
+  border-right: 1px solid var(--ink);
+  background: var(--ink);
+}
+.contact-label {
+  font-family: var(--mono); font-size: .56rem;
+  letter-spacing: .24em; text-transform: uppercase;
+  color: var(--red); margin-bottom: 28px;
+}
+.contact-heading {
+  font-family: var(--display);
+  font-size: clamp(3.5rem, 5.5vw, 6.5rem);
+  letter-spacing: .04em; line-height: .9;
+  color: #fff;
+}
+.contact-right {
+  padding: 80px 40px 80px 52px;
+  background: var(--cream);
+  display: flex; flex-direction: column; justify-content: flex-end;
+}
+.contact-list { list-style: none; }
+.contact-list li { border-top: 1px solid var(--rule); }
+.contact-list li:last-child { border-bottom: 1px solid var(--rule); }
+.contact-list a {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 0; text-decoration: none;
+  transition: padding-left .25s;
+}
+.contact-list a:hover { padding-left: 10px; }
+.cl-label {
+  font-family: var(--mono); font-size: .54rem;
+  letter-spacing: .2em; text-transform: uppercase; color: var(--mid);
+  width: 90px; flex-shrink: 0;
+}
+.cl-value {
+  font-family: var(--sans); font-size: .88rem;
+  font-weight: 300; color: var(--ink); flex: 1;
+}
+.cl-arrow { color: var(--red); font-size: .9rem; transition: transform .25s; }
+.contact-list a:hover .cl-arrow { transform: translate(3px,-3px); }
+
+/* ─── FOOTER ─────────────────────────────────── */
+footer {
+  border-top: 1px solid var(--ink);
+  height: 48px;
+  display: flex; align-items: center;
+  padding: 0 28px;
+  background: var(--ink);
+  gap: 24px;
+}
+.footer-mark {
+  font-family: var(--display); font-size: 1rem;
+  letter-spacing: .18em; color: rgba(255,255,255,.3);
+}
+.footer-copy {
+  font-family: var(--mono); font-size: .5rem;
+  letter-spacing: .16em; color: rgba(255,255,255,.2);
+  margin-left: auto;
+}
+
+/* ─── LIGHTBOX ───────────────────────────────── */
+.lightbox {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(17,16,8,.96);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity .3s ease;
+}
+.lightbox.open { opacity: 1; pointer-events: all; }
+.lightbox-frame { width: min(92vw, 1280px); }
+.lightbox-embed {
+  position: relative; width: 100%; padding-top: 56.25%;
+  background: #000; border-top: 2px solid var(--red);
+}
+.lightbox-embed iframe {
+  position: absolute; inset: 0; width: 100%; height: 100%; border: none;
+}
+.lightbox-bar {
+  display: flex; align-items: center;
+  background: #1e1c16; border-top: 1px solid #2a2620;
+  padding: 0 20px; height: 48px; gap: 12px;
+}
+.lightbox-title {
+  font-family: var(--display); font-size: 1.2rem;
+  letter-spacing: .07em; color: #fff; flex: 1;
+}
+.lightbox-close {
+  border: none; background: none; cursor: none;
+  font-family: var(--mono); font-size: .55rem;
+  letter-spacing: .2em; text-transform: uppercase;
+  color: rgba(255,255,255,.35); transition: color .2s;
+}
+.lightbox-close:hover { color: #fff; }
+.lightbox-hint {
+  padding: 8px 0 0; text-align: center;
+  font-family: var(--mono); font-size: .48rem;
+  letter-spacing: .2em; text-transform: uppercase;
+  color: rgba(255,255,255,.12);
+}
+
+/* ─── REVEAL ─────────────────────────────────── */
+.reveal { opacity:0; transform:translateY(20px); transition: opacity .8s ease, transform .8s ease; }
+.reveal.visible { opacity:1; transform:translateY(0); }
+
+/* ─── RESPONSIVE ─────────────────────────────── */
+@media (max-width: 900px) {
+  .hero-title-section { grid-template-columns: 1fr; padding: 40px 28px 36px; }
+  .hero-descriptor { text-align: left; }
+  .about-section { grid-template-columns: 8px 1fr 8px; }
+  .about-accent-m, .about-photo, .about-accent-r { display: none; }
+  .about-text { padding: 52px 28px; border-right: none; }
+  .contact-section { grid-template-columns: 1fr; }
+  .contact-accent-l, .contact-accent-r { display: none; }
+  .contact-left, .contact-right { padding: 52px 28px; border-right: none; }
+  .nav-count { display: none; }
+  footer { padding: 0 20px; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+  <div class="lightbox-frame">
+    <div class="lightbox-embed">
+      <iframe id="lightboxFrame" src="" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <div class="lightbox-bar">
+      <span class="lightbox-title" id="lightboxTitle"></span>
+      <button class="lightbox-close" id="lightboxClose">Close ✕</button>
+    </div>
+    <p class="lightbox-hint">ESC to close</p>
+  </div>
+</div>
+
+<!-- Nav -->
+<nav>
+  <a class="nav-logo" href="#">Andrew Lancaster<em>.</em></a>
+  <ul class="nav-links">
+    <li><a href="#films">Films</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-count" id="navIndex">—</div>
+</nav>
+
+<!-- Hero title -->
+<div class="hero-title-section">
+  <h1 class="hero-name">
+    Andrew<br>
+    <em>Lancaster</em>
+  </h1>
+  <div class="hero-descriptor">
+    <p>Cinematic Film Artist</p>
+    <p>Video Art &amp; Installation</p>
+    <p>Gallery &amp; Private Collections</p>
+    <p>London</p>
+  </div>
+</div>
+
+<!-- Carousel -->
+<section class="carousel-section" id="heroCarousel">
+  <div id="carouselSlides"></div>
+  <div class="carousel-progress"><div class="carousel-progress-fill" id="progressFill"></div></div>
+  <div class="carousel-bar">
+    <div class="carousel-bar-dot"></div>
+    <span class="carousel-bar-label">Now playing —</span>
+    <span class="carousel-bar-title" id="nowPlayingTitle">Loading…</span>
+    <span class="carousel-bar-counter" id="carouselCounter">— / —</span>
+  </div>
+  <div class="carousel-dots" id="carouselDots"></div>
+</section>
+
+<!-- Films grid -->
+<section class="films-section" id="films">
+  <div class="films-header">
+    <span class="films-heading">Films</span>
+    <span class="films-sub" id="wallCount">Loading…</span>
+  </div>
+  <div class="films-grid" id="fullWall"></div>
+</section>
+
+<!-- About -->
+<section class="about-section" id="about">
+  <div class="about-accent-l"></div>
+  <div class="about-text reveal">
+    <p class="about-label">/ Artist Statement /</p>
+    <h2 class="about-heading">Form<br>Follows<br>Film</h2>
+    <div class="about-body">
+      <p>Andrew Lancaster works at the threshold between cinema and the fine arts, producing single and multi-channel video works that explore landscape, duration, and the psychology of witness. His practice is rooted in extended observation — long takes that allow the world to reveal its own choreography.</p>
+      <p>Exhibited across Europe and the Middle East, his work has been acquired by private collectors and cultural institutions drawn to its slow, meditative cadence and exceptional visual precision.</p>
+      <p>Commissions are welcome for site-specific installations and bespoke collector editions.</p>
+    </div>
+  </div>
+  <div class="about-accent-m"></div>
+  <div class="about-photo reveal">
+    <img src="andrew-headshot.jpg" alt="Andrew Lancaster">
+    <div class="about-photo-caption">Andrew Lancaster — Photo: Declan Blackall</div>
+  </div>
+  <div class="about-accent-r"></div>
+</section>
+
+<!-- Contact -->
+<section class="contact-section" id="contact">
+  <div class="contact-accent-l"></div>
+  <div class="contact-left reveal">
+    <p class="contact-label">/ Enquiries /</p>
+    <h2 class="contact-heading">Let's<br>Work</h2>
+  </div>
+  <div class="contact-right reveal">
+    <ul class="contact-list">
+      <li>
+        <a href="mailto:andrew.lancaster@me.com">
+          <span class="cl-label">Email</span>
+          <span class="cl-value">andrew.lancaster@me.com</span>
+          <span class="cl-arrow">↗</span>
+        </a>
+      </li>
+      <li>
+        <a href="https://instagram.com/andrewlancaster" target="_blank" rel="noopener">
+          <span class="cl-label">Instagram</span>
+          <span class="cl-value">@andrewlancaster</span>
+          <span class="cl-arrow">↗</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+  <div class="contact-accent-r"></div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <span class="footer-mark">AL.</span>
+  <span class="footer-copy">© 2024 Andrew Lancaster. All rights reserved.</span>
+</footer>
+
+<script>
+/* ─── CONFIG ─────────────────────────────────── */
+const SHOWCASE_ID  = '8386974';
+const TOKEN        = '5652c0db43114669fd66c73eb2b11c7c';
+const PREVIEW_SECS = 60;
+
+/* ─── CURSOR ─────────────────────────────────── */
+const cursorEl = document.getElementById('cursor');
+let mx = 0, my = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursorEl.style.left = mx + 'px';
+  cursorEl.style.top  = my + 'px';
+});
+
+/* ─── VIMEO API ──────────────────────────────── */
+let allVideos = [];
+
+async function fetchShowcase() {
+  try {
+    const url = `https://api.vimeo.com/albums/${SHOWCASE_ID}/videos?per_page=50&sort=manual&direction=asc&fields=uri,name,duration,pictures,link`;
+    const res = await fetch(url, { headers: { Authorization: `Bearer ${TOKEN}` } });
+    if (!res.ok) throw new Error(`API ${res.status}`);
+    const data = await res.json();
+    allVideos = data.data || [];
+    if (!allVideos.length) throw new Error('No videos returned');
+    buildCarousel();
+    buildFilmsGrid();
+    document.getElementById('navIndex').textContent  = `${allVideos.length} works`;
+    document.getElementById('wallCount').textContent = `${allVideos.length} works`;
+  } catch(err) {
+    console.error(err);
+    document.getElementById('nowPlayingTitle').textContent = `Error: ${err.message}`;
+    document.getElementById('wallCount').textContent = 'Error';
+  }
+}
+
+function getThumb(pictures) {
+  if (!pictures?.sizes?.length) return '';
+  return [...pictures.sizes].sort((a,b) => b.width - a.width)[0].link || '';
+}
+function fmtDur(s) {
+  if (!s) return '';
+  return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+}
+function vid(v)  { return v.uri.replace('/videos/',''); }
+function esc(s)  { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+/* ─── CAROUSEL ───────────────────────────────── */
+let carouselIdx = 0, carouselTimer = null;
+
+function buildCarousel() {
+  const container = document.getElementById('carouselSlides');
+  const dotsEl    = document.getElementById('carouselDots');
+  container.innerHTML = '';
+  dotsEl.innerHTML    = '';
+
+  allVideos.forEach((v, i) => {
+    const slide = document.createElement('div');
+    slide.className = 'carousel-slide';
+    slide.dataset.videoId = vid(v);
+    slide.dataset.title   = v.name;
+    container.appendChild(slide);
+
+    const dot = document.createElement('div');
+    dot.className = 'carousel-dot';
+    dot.addEventListener('click', () => goToSlide(i));
+    dotsEl.appendChild(dot);
+  });
+
+  goToSlide(0);
+}
+
+function goToSlide(idx) {
+  clearTimeout(carouselTimer);
+
+  const slides   = document.querySelectorAll('.carousel-slide');
+  const dots     = document.querySelectorAll('.carousel-dot');
+  const fill     = document.getElementById('progressFill');
+  const counter  = document.getElementById('carouselCounter');
+  const nowTitle = document.getElementById('nowPlayingTitle');
+
+  slides.forEach(s => {
+    s.classList.remove('active');
+    const f = s.querySelector('iframe');
+    if (f) { f.src = ''; s.removeChild(f); }
+  });
+  dots.forEach(d => d.classList.remove('active'));
+
+  carouselIdx = (idx + allVideos.length) % allVideos.length;
+  const slide = slides[carouselIdx];
+  const v     = allVideos[carouselIdx];
+  const id    = vid(v);
+
+  const iframe = document.createElement('iframe');
+  iframe.src   = `https://player.vimeo.com/video/${id}?autoplay=1&muted=1&loop=0&controls=0&title=0&byline=0&portrait=0&dnt=1&background=1`;
+  iframe.allow = 'autoplay; fullscreen; picture-in-picture';
+  iframe.setAttribute('allowfullscreen','');
+  slide.appendChild(iframe);
+
+  slide.classList.add('active');
+  dots[carouselIdx].classList.add('active');
+  counter.textContent  = `${String(carouselIdx+1).padStart(2,'0')} / ${String(allVideos.length).padStart(2,'0')}`;
+  nowTitle.textContent = v.name;
+  slide.onclick        = () => openLightbox(id, v.name);
+
+  fill.style.transition = 'none';
+  fill.style.width = '0%';
+  requestAnimationFrame(() => {
+    fill.style.transition = `width ${PREVIEW_SECS}s linear`;
+    fill.style.width = '100%';
+  });
+
+  carouselTimer = setTimeout(() => goToSlide(carouselIdx + 1), PREVIEW_SECS * 1000);
+}
+
+/* ─── FILMS GRID ─────────────────────────────── */
+function buildFilmsGrid() {
+  const wall = document.getElementById('fullWall');
+  wall.innerHTML = '';
+  allVideos.forEach((v, i) => {
+    const id    = vid(v);
+    const thumb = getThumb(v.pictures);
+    const cell  = document.createElement('div');
+    cell.className = 'film-cell';
+    cell.innerHTML = `
+      <img class="film-cell-thumb" src="${thumb}" alt="${esc(v.name)}" loading="lazy">
+      <div class="film-cell-caption">
+        <div class="film-cell-num">${String(i+1).padStart(2,'0')}</div>
+        <div class="film-cell-title">${esc(v.name)}</div>
+        <div class="film-cell-dur">${fmtDur(v.duration)}</div>
+      </div>
+      <div class="film-cell-play">
+        <svg viewBox="0 0 16 16"><polygon points="3,1 15,8 3,15"/></svg>
+      </div>`;
+    cell.addEventListener('click', () => openLightbox(id, v.name));
+    wall.appendChild(cell);
+  });
+}
+
+/* ─── LIGHTBOX ───────────────────────────────── */
+const lightbox = document.getElementById('lightbox');
+const lbFrame  = document.getElementById('lightboxFrame');
+const lbTitle  = document.getElementById('lightboxTitle');
+const lbClose  = document.getElementById('lightboxClose');
+
+function openLightbox(id, title) {
+  lbFrame.src = `https://player.vimeo.com/video/${id}?autoplay=1&color=c8201a&title=0&byline=0&portrait=0&dnt=1`;
+  lbTitle.textContent = title;
+  lightbox.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  clearTimeout(carouselTimer);
+  document.getElementById('progressFill').style.transition = 'none';
+}
+function closeLightbox() {
+  lightbox.classList.remove('open');
+  lbFrame.src = '';
+  document.body.style.overflow = '';
+  goToSlide(carouselIdx);
+}
+lbClose.addEventListener('click', closeLightbox);
+lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+/* ─── SCROLL REVEAL ──────────────────────────── */
+const ro = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); ro.unobserve(e.target); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+
+/* ─── GO ─────────────────────────────────────── */
+fetchShowcase();
+</script>
+</body>
+</html>
